@@ -1,0 +1,3 @@
+Split,Bookings,Observed clusters,Silhouette,Davies-Bouldin
+Train,37291,2,0.6432626321833366,0.8684096799556759
+Validation,7991,2,0.6387624595848754,0.8631379459475019
