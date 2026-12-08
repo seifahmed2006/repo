@@ -1,0 +1,2 @@
+Model,Fit rows,Test rows,MAE,MSE,RMSE,R2,Fit seconds,Settings
+Random Forest,44479,7841,8.037583472691203,214.57246502496056,14.64829222213158,0.8648365158649562,51.31960151900057,"{""max_depth"": null, ""min_samples_leaf"": 1}"
