@@ -50,5 +50,6 @@ def build_clustering_preprocessor(cfg: dict) -> ColumnTransformer:
 def prepare_clustering_frame(df, cfg):
     """Stateless step: cap extreme ADR (fixed constant from config, not data-dependent)."""
     out = df[cfg["tasks"]["clustering"]["numeric"] + cfg["tasks"]["clustering"]["categorical"]].copy()
-    out["ADR"] = out["ADR"].clip(upper=cfg["tasks"]["clustering"]["adr_cap"])
+    if "ADR" in out.columns:
+        out["ADR"] = out["ADR"].clip(upper=cfg["tasks"]["clustering"]["adr_cap"])
     return out
