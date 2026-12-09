@@ -9,3 +9,5 @@ pytest>=8.0
 # Added for Milestone 2 (tuning / boosting):
 # xgboost>=2.0
 # optuna>=3.5
+
+streamlit
