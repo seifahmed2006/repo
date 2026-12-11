@@ -1,96 +1,222 @@
-# CSE382 – City Hotel (H2) Booking Demand: Regression, Classification, Clustering
+# CSE382 - City Hotel Booking Demand
 
-**Milestone 1 submission – data preparation and baseline experiments.**
+## Milestone 2 - Final Project
 
-| Item | Value |
+This project uses machine learning to predict hotel Average Daily Rate (ADR),
+predict booking cancellations, and discover natural booking segments.
+
+## Team Members
+
+| Member | GitHub Account |
 |---|---|
-| GitHub repository | `https://github.com/seifahmed2006/repo` |
-| Submitted commit SHA | (to be filled on submission day) |
-| Team members / GitHub accounts | Cherif - @chichochago2109-lgtm; Seif Ahmed - @seifahmed2006; Peter hany - @peter199h; Hamza - @HamzaKashmiryy;|| Dataset | Hotel Booking Demand – City Hotel **H2.csv** only (79,330 rows × 31 variables). H1 is never used. |
+| Cherif | @chichochago2109-lgtm |
+| Seif Ahmed | @seifahmed2006 |
+| Peter Hany | @peter199h |
+| Hamza Kashmiry | @HamzaKashmiryy |
 
-## 1. Environment setup
+## Repository
 
-Clone the repository and create a virtual environment:
+GitHub: https://github.com/seifahmed2006/repo
+
+Milestone 2 branch: milestone-2-hamza
+
+## Environment Setup
+
+Clone the repository:
 
 ```bash
-git clone https://github.com/seifahmed2006/repo
+git clone --branch milestone-2-hamza https://github.com/seifahmed2006/repo.git
 cd repo
 python -m venv .venv
 ```
 
-Activate it:
-
-- **Windows PowerShell:**
-  ```powershell
-  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-  .venv\Scripts\activate
-  ```
-- **Linux / macOS:**
-  ```bash
-  source .venv/bin/activate
-  ```
-
-Install the dependencies:
+Activate the environment on macOS or Linux:
 
 ```bash
-pip install -r requirements.txt
+source .venv/bin/activate
 ```
 
-Tested on Python 3.13. Internet access is needed on the first run to download H2.csv.
+On Windows:
 
-Google Colab: open `notebooks/colab_milestone1.ipynb` (it clones the repo, installs requirements and calls the modules).
+```powershell
+.venv\Scripts\activate
+```
 
-## 2. Exact run commands
-
-Run these from the repository root with the virtual environment activated:
+Install dependencies:
 
 ```bash
-python main.py download                 # fetch H2.csv into data/ (also happens
-automatically)
-python main.py analyze                  # EDA tables + figures      -> outputs/eda/
-python main.py split                    # cleaning log + split sizes -> outputs/cleaning_and_split_log.json
-python main.py baseline --task regression
-python main.py baseline --task classification
-python main.py baseline --task clustering
-python main.py milestone1               # everything above, in order
-python -m pytest -q                     # 11 automated leakage / reproducibility checks
+python -m pip install -r requirements-tested.txt
 ```
 
-All randomness uses `seed: 42` from `config.yaml`. Metrics are deterministic; only the `fit_time_s` timing columns vary between machines.
+The tested Python and package versions are recorded in
+requirements-tested.txt. Small numerical differences may occur
+across software versions and computing platforms.
 
-## 3. Repository layout
+## Dataset
 
+City Hotel (H2) from the Hotel Booking Demand dataset.
+
+- Original bookings: 79,330
+- Original variables: 31
+- Cleaned bookings: 53,273
+- Training: 37,291
+- Validation: 7,991
+- Test: 7,991
+- Random seed: 42
+
+The dataset is downloaded automatically when required.
+
+## Reproduce the Experiments
+
+Run from the repository root.
+
+### Milestone 1
+
+```bash
+python main.py milestone1
 ```
-config.yaml            seed, split sizes, per-task feature lists AND forbidden (leaky) columns
-main.py                CLI entry point
-requirements.txt       Python dependencies
-pytest.ini             pytest configuration
-data/                  H2.csv, downloaded automatically on first run (git-ignored)
-src/data/              download, load, clean, split
-src/features/          stateless feature engineering (TotalNights, TotalGuests, ArrivalWeekday, HasCompany)
-src/preprocessing/     sklearn ColumnTransformer pipelines (fit on train only)
-src/regression|classification|clustering/   baseline experiments (Milestone 1)
-src/evaluation/        EDA + metric helpers
-src/tuning|inference/  reserved for Milestone 2
-outputs/               tables and figures produced by the commands above
-reports/               milestone1_report.md
-tests/                 pytest leakage / reproducibility checks
-notebooks/             optional Colab runner (supplementary only)
-artifacts/             fitted pipelines (created in Milestone 2; git-ignored, never included in the ZIP)
+
+This reproduces the historical Milestone 1 experiments, including
+the original clustering feature configuration.
+
+### Regression
+
+```bash
+python -m src.regression.compare
+python -m src.regression.tune
+python -m src.regression.pca_compare
 ```
-## 4. Column names
-Source labels are used **unchanged** (no renaming), so the mapping to the paper is one-to-one.
-Engineered columns: `TotalNights`, `TotalGuests`, `HasCompany`, `ArrivalWeekday`.
 
-## 5. Key design decisions (details in `reports/milestone1_report.md`)
-* **Prediction point:** the moment the booking is created. Only fields known then are inputs.
-* **Leakage control:** outcome and post-booking columns are excluded per task via the `forbidden` lists in `config.yaml` (`ReservationStatus`, `ReservationStatusDate`, `AssignedRoomType`, `BookingChanges`, `DaysInWaitingList`, `RequiredCarParkingSpaces`, `TotalOfSpecialRequests`; `ADR` for classification). `tests/` enforces this.
-* **Cleaning (before the split, deterministic only):** strip padded whitespace; convert `"NULL"` strings to missing; drop 25,902 exact duplicates (prevents identical rows landing in train and test); drop 154 zero-guest rows; drop 1 ADR > 1000 row.
-* **Fixed rules (no fitted statistics):** `Children` NaN -> 0; `Company` -> `HasCompany` flag; missing `Agent`/`Country` -> `Unknown`. Regression keeps only rows with ADR > 0.
-* **Split:** stratified 70/15/15 train/validation/test on `IsCanceled`, seed 42. The test split is created once and is not used for any modelling, metric or tuning in Milestone 1 (only the integrity tests touch it).
-* **Pipelines:** imputation, scaling, one-hot (rare categories grouped) are fitted on the training split only; cross-validation refits them per fold.
-* **Outputs:** the tables and figures in `outputs/` are committed. Re-running regenerates identical metrics; only `fit_time_s` varies by machine.
+### Classification
 
-## 6. Milestone 1 scope
-Done: data understanding/EDA, leakage audit, preprocessing pipelines, one untuned baseline per task (linear regression, logistic regression, K-Means k=8), each with a trivial reference model where applicable.
-Not yet (Milestone 2): >=3 models per task, tuning, PCA/LDA, final test evaluation, ablations (ADR, DepositType, duplicates kept), saved artifacts, final application.
+```bash
+python -m src.classification.compare
+python -m src.classification.tune
+python -m src.classification.pca_lda_compare
+```
+
+### Clustering
+
+```bash
+python -m src.clustering.compare
+python -m src.clustering.profile
+```
+
+### Generate Saved Artifacts
+
+```bash
+python -m src.inference.save_transforms
+python -m src.inference.train_final
+```
+
+The fitted preprocessing, dimensionality reduction and model
+artifacts are generated in artifacts/.
+
+These files are excluded from the submitted ZIP and can be
+regenerated using the commands above.
+
+### Automated Tests
+
+```bash
+python -m pytest -q
+```
+
+All 11 automated tests passed during final verification.
+
+## Launch the Web Application
+
+After generating the saved artifacts:
+
+```bash
+python -m streamlit run app.py
+```
+
+Open http://localhost:8501 in your browser.
+
+The application provides:
+
+- Real-time ADR prediction.
+- Real-time cancellation probability and predicted outcome.
+- Dataset analysis.
+- Untuned and tuned model comparisons.
+- PCA and LDA comparisons.
+- Final model evaluation.
+- Clustering metrics, profiles and visualizations.
+
+The application loads saved pipelines and performs inference
+without retraining models when a booking is submitted.
+
+## Final Selected Models
+
+| Task | Model | Configuration |
+|---|---|---|
+| Regression | Random Forest | Original preprocessed features |
+| Classification | Random Forest | max_depth=16, min_samples_leaf=1 |
+| Clustering | K-Means | k=2 |
+
+The supervised models were selected using validation performance.
+PCA and LDA were evaluated, and the original feature representation
+was selected for deployment based on the comparison results.
+
+## Final Results
+
+### Regression - Held-out Test Set
+
+| Metric | Value |
+|---|---:|
+| MAE | 8.0376 |
+| MSE | 214.5725 |
+| RMSE | 14.6483 |
+| R2 | 0.8648 |
+
+### Classification - Held-out Test Set
+
+| Metric | Value |
+|---|---:|
+| Accuracy | 0.7664 |
+| Precision | 0.7295 |
+| Recall | 0.3555 |
+| F1 | 0.4781 |
+| ROC-AUC | 0.8433 |
+| PR-AUC | 0.6987 |
+
+### Clustering - Validation
+
+| Metric | Value |
+|---|---:|
+| Silhouette Score | 0.6388 |
+| Davies-Bouldin Index | 0.8631 |
+
+## Leakage Prevention
+
+Predictions are made using information available at booking creation.
+
+Outcome and post-booking variables are excluded from the relevant
+model inputs. ADR is excluded from cancellation classification
+and final Milestone 2 clustering.
+
+Preprocessing, PCA, LDA and model tuning are fitted using training
+data during model selection. The selected supervised models are
+refitted on training and validation data before final test evaluation.
+
+Configuration and forbidden feature lists are stored in config.yaml.
+
+## Repository Structure
+
+- app.py: Streamlit interface
+- main.py: Milestone 1 command-line runner
+- config.yaml: Data, features and experiment configuration
+- requirements.txt: Python dependencies
+- requirements-tested.txt: Tested dependency versions
+- src/: Data processing, modeling, evaluation and inference
+- outputs/: Experimental results and figures
+- Reports/: Project reports
+- tests/: Automated integrity and reproducibility tests
+- artifacts/: Locally generated fitted objects
+
+## Dataset Reference
+
+Antonio, N., Almeida, A., and Nunes, L. (2019).
+Hotel booking demand datasets. Data in Brief, 22, 41-49.
+
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6297060/
