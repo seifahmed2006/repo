@@ -23,6 +23,13 @@ def _internal(X, labels, n_sample, seed):
 
 
 def run_clustering_baseline(splits: dict, cfg: dict) -> pd.DataFrame:
+    # Historical Milestone 1 feature set
+    from copy import deepcopy
+    cfg = deepcopy(cfg)
+    task = cfg["tasks"]["clustering"]
+    if "ADR" not in task["numeric"]:
+        task["numeric"].insert(3, "ADR")
+    task["forbidden"] = [c for c in task["forbidden"] if c != "ADR"]
     seed, d = cfg["seed"], out_dir("clustering")
     c = cfg["tasks"]["clustering"]
     tr, va = splits["train"], splits["val"]
