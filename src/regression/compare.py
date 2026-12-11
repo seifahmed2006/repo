@@ -49,6 +49,10 @@ def main():
         })
 
     results = pd.DataFrame(rows).sort_values("MAE")
+    from src.utils import out_dir
+    destination = out_dir("regression") / "untuned_comparison.csv"
+    results.to_csv(destination, index=False)
+    print(f"Saved to {destination}")
     print("\nUntuned ADR regression results on validation")
     print(results.round(4).to_string(index=False))
 
