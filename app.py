@@ -120,13 +120,18 @@ with analysis_tab:
     show_table("Dataset columns and missing values", "eda/schema_missing_cardinality.csv")
 
 with results_tab:
+    st.info("Selected models: Random Forest for ADR and cancellation, using original preprocessed features.")
+    show_table("Dimensionality reduction summary", "dimensionality_summary.csv")
     for task, label in [("regression", "ADR"), ("classification", "Cancellation")]:
+        show_table(f"{label} untuned comparison", f"{task}/untuned_comparison.csv")
         show_table(f"{label} tuning results", f"{task}/tuned_results.csv")
         show_table(f"{label} held-out test results", f"{task}/final_test_results.csv")
     show_table("ADR PCA comparison", "regression/pca_comparison.csv")
     show_table("Cancellation PCA and LDA comparison", "classification/pca_lda_comparison.csv")
 
 with cluster_tab:
+    st.info("Selected clustering algorithm: K-Means with 2 clusters.")
+    show_table("Final clustering metrics", "clustering/milestone2_kmeans_metrics.csv")
     show_table("Clustering algorithm comparison", "clustering/milestone2_comparison.csv")
     show_table("K-Means booking group profiles", "clustering/milestone2_kmeans_profiles.csv")
     st.image(str(ROOT / "outputs/clustering/milestone2_kmeans_pca.png"))
