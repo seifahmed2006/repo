@@ -1,0 +1,4 @@
+Task,Method,Original features,Retained components,Explained variance
+regression,PCA,81,31,0.9501917436318261
+classification,PCA,80,32,0.9534601321276541
+classification,LDA,80,1,1.0
